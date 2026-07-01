@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Something Special for You 💌</title>
+  <meta name="description" content="A special message made just for you, with love." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Lato:wght@300;400;700&family=Dancing+Script:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- Floating Particles Canvas -->
+  <canvas id="particles-canvas"></canvas>
+
+  <!-- Audio Control -->
+  <button id="audio-btn" class="audio-btn" title="Toggle Music" aria-label="Toggle background music">
+    🎵
+  </button>
+  <audio id="bg-music" loop>
+    <!-- Add your romantic audio file as public/audio/music.mp3 -->
+    <source src="audio/music.mp3" type="audio/mpeg" />
+  </audio>
+
+  <!-- ========================== -->
+  <!-- SECTION 1: LANDING PAGE    -->
+  <!-- ========================== -->
+  <section id="section-landing" class="section active">
+    <div class="landing-overlay"></div>
+    <div class="landing-content">
+      <div class="heart-icon animate-pulse">💌</div>
+      <h1 class="landing-hi animate-fade-in">Hi ❤️</h1>
+      <p class="landing-subtitle animate-fade-in delay-1">I made something special just for you...</p>
+      <button id="open-heart-btn" class="btn btn-primary animate-fade-in delay-2">
+        Open My Heart 💌
+      </button>
+    </div>
+  </section>
+
+  <!-- ========================== -->
+  <!-- SECTION 2: LOVE LETTER     -->
+  <!-- ========================== -->
+  <section id="section-letter" class="section">
+    <div class="section-inner">
+      <div class="letter-card">
+        <div class="letter-header">
+          <span class="letter-icon">💝</span>
+          <h2 class="letter-title">From My Heart to Yours</h2>
+        </div>
+        <div class="letter-body">
+          <p id="typewriter-text" class="typewriter"></p>
+          <span class="typewriter-cursor">|</span>
+        </div>
+        <div class="letter-footer">
+          <button id="continue-btn" class="btn btn-secondary hidden">
+            Continue ❤️
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================== -->
+  <!-- SECTION 3: MEMORIES        -->
+  <!-- ========================== -->
+  <section id="section-memories" class="section">
+    <div class="section-inner">
+      <div class="memories-header">
+        <h2 class="section-title">Our Little Story 📸</h2>
+        <p class="section-subtitle">Every moment with you is a treasure</p>
+      </div>
+      <div class="gallery-grid">
+
+        <div class="gallery-item">
+          <div class="gallery-placeholder">
+            <span class="gallery-emoji">💬</span>
+          </div>
+          <p class="gallery-caption">Our first conversation</p>
+        </div>
+
+        <div class="gallery-item">
+          <div class="gallery-placeholder">
+            <span class="gallery-emoji">😊</span>
+          </div>
+          <p class="gallery-caption">Your beautiful smile</p>
+        </div>
+
+        <div class="gallery-item">
+          <div class="gallery-placeholder">
+            <span class="gallery-emoji">✨</span>
+          </div>
+          <p class="gallery-caption">A moment I'll never forget</p>
+        </div>
+
+        <div class="gallery-item">
+          <div class="gallery-placeholder">
+            <span class="gallery-emoji">🌸</span>
+          </div>
+          <p class="gallery-caption">Your kindness and warmth</p>
+        </div>
+
+        <div class="gallery-item">
+          <div class="gallery-placeholder">
+            <span class="gallery-emoji">🌙</span>
+          </div>
+          <p class="gallery-caption">Late nights and good talks</p>
+        </div>
+
+        <div class="gallery-item">
+          <div class="gallery-placeholder">
+            <span class="gallery-emoji">🎶</span>
+          </div>
+          <p class="gallery-caption">Songs that remind me of you</p>
+        </div>
+
+      </div>
+      <div class="memories-footer">
+        <button id="proposal-btn" class="btn btn-primary">
+          Keep Reading 💖
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================== -->
+  <!-- SECTION 4: PROPOSAL        -->
+  <!-- ========================== -->
+  <section id="section-proposal" class="section">
+    <div class="proposal-inner">
+      <div class="proposal-hearts">
+        <span class="floating-heart fh1">💗</span>
+        <span class="floating-heart fh2">💖</span>
+        <span class="floating-heart fh3">❤️</span>
+        <span class="floating-heart fh4">💕</span>
+        <span class="floating-heart fh5">💓</span>
+      </div>
+      <div class="proposal-card glow-card">
+        <div class="proposal-icon">💍</div>
+        <h2 class="proposal-question">Will You Be My Girlfriend?</h2>
+        <p class="proposal-note">Whatever you decide, my feelings for you are real and true. ❤️</p>
+
+        <div class="proposal-name-wrap">
+          <input
+            type="text"
+            id="name-input"
+            class="name-input"
+            placeholder="Your name (optional) 💌"
+            maxlength="50"
+            aria-label="Enter your name"
+          />
+        </div>
+
+        <div class="proposal-buttons">
+          <button id="yes-btn" class="btn btn-yes">❤️ Yes</button>
+          <button id="maybe-btn" class="btn btn-maybe">💖 Need Some Time</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================== -->
+  <!-- SECTION 5A: YES RESPONSE   -->
+  <!-- ========================== -->
+  <section id="section-yes" class="section">
+    <canvas id="confetti-canvas"></canvas>
+    <div class="response-inner">
+      <div class="yes-hearts">
+        <span class="yes-heart yh1">💖</span>
+        <span class="yes-heart yh2">❤️</span>
+        <span class="yes-heart yh3">💗</span>
+        <span class="yes-heart yh4">💕</span>
+        <span class="yes-heart yh5">💓</span>
+        <span class="yes-heart yh6">💝</span>
+      </div>
+      <div class="response-card yes-card">
+        <div class="response-emoji">🎉</div>
+        <h2 class="response-title">You just made me the happiest person in the world.</h2>
+        <p class="response-message">❤️ Thank you for saying yes. I promise to cherish every moment we share and to always make you feel loved, valued, and appreciated. This is just the beginning of our beautiful story. 💌</p>
+        <div class="response-hearts-row">💖 💗 ❤️ 💕 💓</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =============================== -->
+  <!-- SECTION 5B: NEED TIME RESPONSE  -->
+  <!-- =============================== -->
+  <section id="section-maybe" class="section">
+    <div class="response-inner">
+      <div class="response-card maybe-card">
+        <div class="response-emoji">🕊️</div>
+        <h2 class="response-title">That's completely okay.</h2>
+        <p class="response-message">Take all the time you need. No matter what your answer is, I'll always respect you and be grateful for your honesty. You matter to me far beyond any answer. ❤️</p>
+        <p class="response-sub">Whenever you're ready, I'll be here.</p>
+      </div>
+    </div>
+  </section>
+
+  <script src="js/particles.js"></script>
+  <script src="js/confetti.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
