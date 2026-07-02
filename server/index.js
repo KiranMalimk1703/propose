@@ -11,6 +11,22 @@ const PORT = process.env.PORT || 3000;
 // Middleware
 app.use(cors());
 app.use(express.json());
+
+// Allow YouTube iframes & scripts (needed for music player)
+app.use((req, res, next) => {
+  res.setHeader('Content-Security-Policy',
+    "default-src 'self'; " +
+    "script-src 'self' 'unsafe-inline' https://www.youtube.com https://www.googleapis.com https://s.ytimg.com; " +
+    "frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com; " +
+    "media-src 'self' blob:; " +
+    "img-src 'self' data: https://i.ytimg.com https://img.youtube.com; " +
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; " +
+    "font-src 'self' https://fonts.gstatic.com; " +
+    "connect-src 'self' https://www.youtube.com https://www.googleapis.com;"
+  );
+  next();
+});
+
 app.use(express.static(path.join(__dirname, '../public')));
 
 // MongoDB Connection

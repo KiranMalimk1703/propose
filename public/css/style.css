@@ -57,36 +57,129 @@ body {
   z-index: 0;
 }
 
-/* ---- Audio Button ---- */
-.audio-btn {
+/* ---- Music Player Widget ---- */
+.music-player-widget {
   position: fixed;
-  top: 1.2rem;
-  right: 1.2rem;
+  top: 1rem;
+  right: 1rem;
   z-index: 1000;
-  background: rgba(255, 255, 255, 0.75);
-  backdrop-filter: blur(8px);
-  border: 1.5px solid var(--pink);
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  background: rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1.5px solid rgba(248, 180, 204, 0.5);
+  border-radius: 50px;
+  padding: 0.4rem 0.8rem 0.4rem 0.4rem;
+  box-shadow: 0 8px 32px rgba(240, 120, 160, 0.25), 0 2px 8px rgba(0,0,0,0.08);
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  max-width: 220px;
+}
+
+.music-player-widget:hover {
+  box-shadow: 0 12px 40px rgba(240, 120, 160, 0.4), 0 4px 16px rgba(0,0,0,0.12);
+  transform: translateY(-2px);
+}
+
+/* Poster / Album Art */
+.music-poster-wrap {
+  position: relative;
+  width: 2.8rem;
+  height: 2.8rem;
+  flex-shrink: 0;
+}
+
+.music-poster {
+  width: 2.8rem;
+  height: 2.8rem;
   border-radius: 50%;
-  width: 3rem;
-  height: 3rem;
-  font-size: 1.2rem;
+  object-fit: cover;
+  object-position: top center;
+  border: 2px solid var(--pink);
+  display: block;
+  transition: transform 0.3s ease;
+}
+
+.music-spin-ring {
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  border-top-color: var(--rose);
+  border-right-color: var(--lavender-mid);
+  animation: none;
+  transition: all 0.3s ease;
+}
+
+/* Spin when playing */
+.music-player-widget.playing .music-poster {
+  animation: spin-album 8s linear infinite;
+}
+.music-player-widget.playing .music-spin-ring {
+  animation: spin-ring 2s linear infinite;
+}
+
+@keyframes spin-album {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+@keyframes spin-ring {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+/* Song Info */
+.music-info {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+  overflow: hidden;
+}
+
+.music-song-name {
+  font-family: var(--font-script);
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--rose);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.music-movie {
+  font-family: var(--font-sans);
+  font-size: 0.65rem;
+  color: var(--text-soft);
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+/* Play / Pause Button */
+.audio-play-btn {
+  background: linear-gradient(135deg, var(--rose), var(--lavender-dark));
+  border: none;
+  border-radius: 50%;
+  width: 2rem;
+  height: 2rem;
+  font-size: 0.75rem;
+  color: white;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: var(--transition);
-  box-shadow: 0 4px 20px var(--shadow-pink);
+  flex-shrink: 0;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 10px rgba(212, 84, 122, 0.4);
 }
 
-.audio-btn:hover {
+.audio-play-btn:hover {
   transform: scale(1.15);
-  box-shadow: 0 6px 28px var(--shadow-pink);
+  box-shadow: 0 4px 16px rgba(212, 84, 122, 0.6);
   background: var(--pink-light);
 }
 
-.audio-btn.muted {
-  opacity: 0.6;
-}
+
 
 /* ---- Sections ---- */
 .section {
@@ -237,11 +330,26 @@ body {
   padding: 0.9rem 2rem;
   box-shadow: 0 6px 24px var(--shadow-lavender);
   min-width: 160px;
+  position: fixed;   /* will be moved by JS */
+  z-index: 500;
+  transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1),
+              box-shadow 0.18s ease;
 }
 
 .btn-maybe:hover {
-  transform: translateY(-2px) scale(1.03);
   box-shadow: 0 10px 30px rgba(155, 114, 207, 0.5);
+}
+
+/* Shake hint on first reveal */
+@keyframes shake-hint {
+  0%,100% { transform: translateX(0); }
+  20%      { transform: translateX(-8px) rotate(-3deg); }
+  40%      { transform: translateX(8px)  rotate(3deg); }
+  60%      { transform: translateX(-5px) rotate(-2deg); }
+  80%      { transform: translateX(5px)  rotate(2deg); }
+}
+.btn-maybe.shake {
+  animation: shake-hint 0.55s ease;
 }
 
 .hidden {
@@ -400,28 +508,38 @@ body {
 .gallery-placeholder {
   width: 100%;
   aspect-ratio: 4/3;
+  position: relative;
+  overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
   background: linear-gradient(135deg, var(--pink-light) 0%, var(--lavender) 100%);
   font-size: 3rem;
-  transition: transform 0.4s;
-}
-
-.gallery-item:hover .gallery-placeholder {
-  transform: scale(1.04);
 }
 
 /* When real images are provided */
 .gallery-placeholder img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center center;
   display: block;
+  transition: transform 0.5s ease;
 }
 
-.gallery-emoji {
-  filter: drop-shadow(0 4px 8px rgba(220,100,140,0.3));
+.gallery-item:hover .gallery-placeholder img {
+  transform: scale(1.07);
+}
+
+/* Emoji fallback when image missing */
+.gallery-placeholder span.gallery-emoji {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .gallery-caption {
@@ -431,6 +549,140 @@ body {
   color: var(--text-mid);
   text-align: center;
   padding: 0.8rem 0.6rem;
+}
+
+/* ---- Gallery item — clickable cursor ---- */
+.gallery-item {
+  cursor: pointer;
+}
+
+/* ============================================
+   LIGHTBOX CARD
+   ============================================ */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 9000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+.lightbox.open {
+  opacity: 1;
+  pointer-events: all;
+}
+
+/* Frosted backdrop */
+.lightbox-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(60, 10, 40, 0.65);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+/* The card itself */
+.lightbox-card {
+  position: relative;
+  z-index: 1;
+  background: linear-gradient(160deg, rgba(255,255,255,0.96) 0%, rgba(255,235,248,0.98) 100%);
+  border-radius: 28px;
+  box-shadow:
+    0 32px 80px rgba(180,60,110,0.35),
+    0 0 0 1.5px rgba(248,180,204,0.6);
+  max-width: min(90vw, 500px);
+  width: 100%;
+  overflow: hidden;
+  transform: scale(0.7) translateY(40px);
+  opacity: 0;
+  transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1),
+              opacity  0.35s ease;
+}
+
+.lightbox.open .lightbox-card {
+  transform: scale(1) translateY(0);
+  opacity: 1;
+}
+
+/* Close button */
+.lb-close {
+  position: absolute;
+  top: 0.9rem;
+  right: 0.9rem;
+  z-index: 10;
+  background: rgba(255,255,255,0.85);
+  backdrop-filter: blur(8px);
+  border: 1.5px solid var(--pink);
+  border-radius: 50%;
+  width: 2.4rem;
+  height: 2.4rem;
+  font-size: 1rem;
+  color: var(--rose);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.25s ease;
+  box-shadow: 0 4px 12px rgba(212,84,122,0.25);
+  line-height: 1;
+}
+
+.lb-close:hover {
+  background: var(--rose);
+  color: white;
+  transform: rotate(90deg) scale(1.1);
+}
+
+/* Image wrapper */
+.lb-img-wrap {
+  width: 100%;
+  max-height: 65vh;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, var(--pink-light) 0%, var(--lavender) 100%);
+}
+
+.lb-img {
+  width: 100%;
+  height: 100%;
+  max-height: 65vh;
+  object-fit: contain;
+  display: block;
+  transition: transform 0.5s ease;
+}
+
+.lightbox.open .lb-img {
+  transform: scale(1);
+}
+
+/* Footer / Caption */
+.lb-footer {
+  padding: 1.2rem 1.5rem 1.4rem;
+  text-align: center;
+  border-top: 1px solid rgba(240,180,210,0.3);
+}
+
+.lb-caption {
+  font-family: var(--font-script);
+  font-size: 1.25rem;
+  color: var(--rose);
+  margin-bottom: 0.5rem;
+}
+
+.lb-hearts {
+  font-size: 1.3rem;
+  animation: heartbeat 1.2s ease-in-out infinite;
+}
+
+@keyframes heartbeat {
+  0%, 100% { transform: scale(1); }
+  50%       { transform: scale(1.25); }
 }
 
 .memories-footer {

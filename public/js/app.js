@@ -8,9 +8,11 @@ let typewriterDone  = false;
 let musicPlaying    = false;
 
 // ---- DOM References ----
-const sections    = document.querySelectorAll('.section');
-const audioBtn    = document.getElementById('audio-btn');
-const bgMusic     = document.getElementById('bg-music');
+const sections       = document.querySelectorAll('.section');
+const audioBtn       = document.getElementById('audio-btn');
+const audioIcon      = document.getElementById('audio-icon');
+const musicWidget    = document.getElementById('music-widget');
+const bgMusic        = document.getElementById('bg-music');
 const openBtn     = document.getElementById('open-heart-btn');
 const continueBtn = document.getElementById('continue-btn');
 const proposalBtn = document.getElementById('proposal-btn');
@@ -95,20 +97,31 @@ function startTypewriter() {
 }
 
 // ---- Audio Toggle ----
+function playMusic() {
+  if (musicPlaying) return;
+  bgMusic.volume = 0.5;
+  bgMusic.play().then(() => {
+    audioIcon.textContent = '⏸';
+    musicWidget.classList.add('playing');
+    musicPlaying = true;
+  }).catch(() => {
+    // Autoplay blocked — user will try again via button
+  });
+}
+
+function pauseMusic() {
+  if (!musicPlaying) return;
+  bgMusic.pause();
+  audioIcon.textContent = '▶';
+  musicWidget.classList.remove('playing');
+  musicPlaying = false;
+}
+
 function toggleMusic() {
   if (musicPlaying) {
-    bgMusic.pause();
-    audioBtn.textContent = '🔇';
-    audioBtn.classList.add('muted');
-    musicPlaying = false;
+    pauseMusic();
   } else {
-    bgMusic.volume = 0.35;
-    bgMusic.play().catch(() => {
-      // Autoplay blocked — user must click again
-    });
-    audioBtn.textContent = '🎵';
-    audioBtn.classList.remove('muted');
-    musicPlaying = true;
+    playMusic();
   }
 }
 
@@ -142,12 +155,7 @@ async function handleYes() {
   }, 500);
 
   // Autoplay music on yes
-  if (!musicPlaying) {
-    bgMusic.volume = 0.35;
-    bgMusic.play().catch(() => {});
-    audioBtn.textContent = '🎵';
-    musicPlaying = true;
-  }
+  playMusic();
 }
 
 // ---- MAYBE Handler ----
@@ -163,13 +171,7 @@ async function handleMaybe() {
 // ---- Button: "Open My Heart" ----
 openBtn.addEventListener('click', () => {
   // Try to start music on first interaction
-  bgMusic.volume = 0.35;
-  bgMusic.play()
-    .then(() => {
-      musicPlaying         = true;
-      audioBtn.textContent = '🎵';
-    })
-    .catch(() => {});
+  playMusic();
 
   goToSection('section-letter');
 });
@@ -205,3 +207,163 @@ window.addEventListener('load', () => {
   // Initialise particles
   if (typeof initParticles === 'function') initParticles();
 });
+
+// ============================================
+//  LIGHTBOX — click / touch image to open card
+// ============================================
+(function () {
+  const lightbox   = document.getElementById('lightbox');
+  const lbBackdrop = document.getElementById('lb-backdrop');
+  const lbCard     = document.getElementById('lb-card');
+  const lbClose    = document.getElementById('lb-close');
+  const lbImg      = document.getElementById('lb-img');
+  const lbCaption  = document.getElementById('lb-caption');
+
+  function openLightbox(src, alt, caption) {
+    lbImg.src        = src;
+    lbImg.alt        = alt || '';
+    lbCaption.textContent = caption || '';
+    lightbox.classList.add('open');
+    document.body.style.overflow = 'hidden';
+    lbClose.focus();
+  }
+
+  function closeLightbox() {
+    lightbox.classList.remove('open');
+    document.body.style.overflow = '';
+    // Clear src after animation to free memory
+    setTimeout(() => { lbImg.src = ''; }, 400);
+  }
+
+  // --- Wire up every gallery item ---
+  document.querySelectorAll('.gallery-item').forEach(item => {
+    const img     = item.querySelector('.gallery-placeholder img');
+    const caption = item.querySelector('.gallery-caption');
+
+    item.addEventListener('click', () => {
+      if (!img || img.style.display === 'none') return; // no real image loaded
+      openLightbox(img.src, img.alt, caption ? caption.textContent : '');
+    });
+
+    // Touch highlight on mobile
+    item.addEventListener('touchstart', () => {
+      item.style.transform = 'scale(0.97)';
+    }, { passive: true });
+    item.addEventListener('touchend', () => {
+      item.style.transform = '';
+    }, { passive: true });
+  });
+
+  // --- Close actions ---
+  lbClose.addEventListener('click',   closeLightbox);
+  lbBackdrop.addEventListener('click', closeLightbox);
+
+  // Close on Escape key
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && lightbox.classList.contains('open')) closeLightbox();
+  });
+
+  // Swipe down on mobile to close
+  let touchStartY = 0;
+  lbCard.addEventListener('touchstart', e => {
+    touchStartY = e.touches[0].clientY;
+  }, { passive: true });
+  lbCard.addEventListener('touchend', e => {
+    const delta = e.changedTouches[0].clientY - touchStartY;
+    if (delta > 80) closeLightbox(); // swipe down 80px = close
+  }, { passive: true });
+})();
+
+// ============================================
+//  RUNAWAY "Need Some Time" BUTTON
+// ============================================
+(function () {
+  const btn     = document.getElementById('maybe-btn');
+  const section = document.getElementById('section-proposal');
+  let   escapes = 0;
+  let   placed  = false;
+
+  // Place the button at its natural position once the proposal section becomes active
+  function placeBtn() {
+    if (placed) return;
+    const r = btn.getBoundingClientRect();
+    btn.style.left = r.left + 'px';
+    btn.style.top  = r.top  + 'px';
+    btn.style.width = r.width + 'px';
+    placed = true;
+
+    // Shake tease on first show
+    setTimeout(() => {
+      btn.classList.add('shake');
+      btn.addEventListener('animationend', () => btn.classList.remove('shake'), { once: true });
+    }, 700);
+  }
+
+  // Watch for section-proposal becoming active
+  const observer = new MutationObserver(() => {
+    if (section.classList.contains('active')) placeBtn();
+  });
+  observer.observe(section, { attributes: true, attributeFilter: ['class'] });
+
+  // --- Core dodge logic ---
+  function dodge(cursorX, cursorY) {
+    const vw    = window.innerWidth;
+    const vh    = window.innerHeight;
+    const bw    = btn.offsetWidth;
+    const bh    = btn.offsetHeight;
+    const pad   = 20; // min distance from screen edge
+
+    // Current button center
+    const cx = parseFloat(btn.style.left) + bw / 2;
+    const cy = parseFloat(btn.style.top)  + bh / 2;
+
+    // Vector away from cursor
+    let dx = cx - cursorX;
+    let dy = cy - cursorY;
+    const dist = Math.sqrt(dx * dx + dy * dy) || 1;
+
+    // Flee distance — bigger as escapes grow (caps at 280px)
+    const flee = Math.min(140 + escapes * 18, 280);
+    dx = (dx / dist) * flee;
+    dy = (dy / dist) * flee;
+
+    // Add a little random wobble so it never goes the same way twice
+    dx += (Math.random() - 0.5) * 80;
+    dy += (Math.random() - 0.5) * 80;
+
+    let newX = parseFloat(btn.style.left) + dx;
+    let newY = parseFloat(btn.style.top)  + dy;
+
+    // Clamp inside viewport
+    newX = Math.max(pad, Math.min(vw - bw - pad, newX));
+    newY = Math.max(pad, Math.min(vh - bh - pad, newY));
+
+    btn.style.left = newX + 'px';
+    btn.style.top  = newY + 'px';
+
+    escapes++;
+
+    // After 5 escapes, shrink button text to tease
+    if (escapes === 5)  btn.textContent = '😅 Maybe…';
+    if (escapes === 10) btn.textContent = '🏃 Nope!';
+    if (escapes === 15) btn.textContent = '😂 Run!';
+  }
+
+  // Mouse hover dodge
+  btn.addEventListener('mouseenter', e => dodge(e.clientX, e.clientY));
+  btn.addEventListener('mousemove',  e => {
+    const r   = btn.getBoundingClientRect();
+    const cx  = r.left + r.width  / 2;
+    const cy  = r.top  + r.height / 2;
+    const dx  = e.clientX - cx;
+    const dy  = e.clientY - cy;
+    if (Math.sqrt(dx*dx + dy*dy) < 55) dodge(e.clientX, e.clientY);
+  });
+
+  // Mobile: dodge on touch
+  btn.addEventListener('touchstart', e => {
+    e.preventDefault();
+    const t = e.touches[0];
+    dodge(t.clientX, t.clientY);
+  }, { passive: false });
+})();

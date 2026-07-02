@@ -133,6 +133,7 @@
     }
 
     #error-msg { text-align: center; color: #c0384f; font-style: italic; padding: 1rem; }
+    .hidden { display: none; }
   </style>
 </head>
 <body>
@@ -166,6 +167,7 @@
 
       list.innerHTML = '<div class="empty-state">Loading...</div>';
       errEl.textContent = '';
+      errEl.classList.add('hidden');
 
       try {
         const res  = await fetch('/api/responses');
@@ -188,12 +190,13 @@
             dateStyle: 'medium', timeStyle: 'short'
           });
           const isYes = r.answer === 'Yes';
+          const safeName = (r.name || 'Anonymous').replace(/</g, '&lt;').replace(/>/g, '&gt;');
           return `
             <div class="response-row">
               <span class="badge ${isYes ? 'badge-yes' : 'badge-maybe'}">
                 ${isYes ? '❤️ Yes' : '💖 Need Some Time'}
               </span>
-              <span class="resp-name">${r.name || 'Anonymous'}</span>
+              <span class="resp-name">${safeName}</span>
               <span class="resp-time">${date}</span>
             </div>
           `;
@@ -201,6 +204,7 @@
 
       } catch (err) {
         errEl.textContent = 'Could not load responses. Make sure MongoDB is running.';
+        errEl.classList.remove('hidden');
         list.innerHTML = '<div class="empty-state">—</div>';
       }
     }

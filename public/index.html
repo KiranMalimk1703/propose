@@ -16,12 +16,22 @@
   <canvas id="particles-canvas"></canvas>
 
   <!-- Audio Control -->
-  <button id="audio-btn" class="audio-btn" title="Toggle Music" aria-label="Toggle background music">
-    🎵
-  </button>
-  <audio id="bg-music" loop>
-    <!-- Add your romantic audio file as public/audio/music.mp3 -->
-    <source src="audio/music.mp3" type="audio/mpeg" />
+  <div class="music-player-widget" id="music-widget">
+    <div class="music-poster-wrap">
+      <img src="images/rabba-poster.jpg" alt="Heropanti - Rabba" class="music-poster" id="music-poster" />
+      <div class="music-spin-ring"></div>
+    </div>
+    <div class="music-info">
+      <p class="music-song-name">Rabba 🎶</p>
+      <p class="music-movie">Heropanti</p>
+    </div>
+    <button id="audio-btn" class="audio-play-btn" title="Toggle Music" aria-label="Toggle background music">
+      <span id="audio-icon">▶</span>
+    </button>
+  </div>
+  <!-- Rabba - Heropanti MP3 Player -->
+  <audio id="bg-music" loop preload="auto">
+    <source src="audio/rabba.mp3" type="audio/mpeg" />
   </audio>
 
   <!-- ========================== -->
@@ -73,49 +83,105 @@
       </div>
       <div class="gallery-grid">
 
+        <!-- =====================================================
+             HOW TO ADD YOUR PHOTOS:
+             1. Copy your image files into the folder:
+                  propose/public/images/
+             2. Rename them: photo1.jpg, photo2.jpg, photo3.jpg ...
+                (supports .jpg .jpeg .png .webp .gif)
+             3. Update the caption text below to match each photo
+             Save & refresh — done! 💌
+        ===================================================== -->
+
         <div class="gallery-item">
           <div class="gallery-placeholder">
-            <span class="gallery-emoji">💬</span>
+            <img
+              src="images/photo1.jpg"
+              alt="Our first conversation"
+              onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"
+            />
+            <span class="gallery-emoji" style="display:none">💬</span>
           </div>
           <p class="gallery-caption">Our first conversation</p>
         </div>
 
         <div class="gallery-item">
           <div class="gallery-placeholder">
-            <span class="gallery-emoji">😊</span>
+            <img
+              src="images/photo2.jpg"
+              alt="Your beautiful smile"
+              onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"
+            />
+            <span class="gallery-emoji" style="display:none">😊</span>
           </div>
           <p class="gallery-caption">Your beautiful smile</p>
         </div>
 
         <div class="gallery-item">
           <div class="gallery-placeholder">
-            <span class="gallery-emoji">✨</span>
+            <img
+              src="images/photo3.jpg"
+              alt="A moment I'll never forget"
+              onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"
+            />
+            <span class="gallery-emoji" style="display:none">✨</span>
           </div>
           <p class="gallery-caption">A moment I'll never forget</p>
         </div>
 
         <div class="gallery-item">
           <div class="gallery-placeholder">
-            <span class="gallery-emoji">🌸</span>
+            <img
+              src="images/photo4.jpg"
+              alt="Your kindness and warmth"
+              onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"
+            />
+            <span class="gallery-emoji" style="display:none">🌸</span>
           </div>
           <p class="gallery-caption">Your kindness and warmth</p>
         </div>
 
         <div class="gallery-item">
           <div class="gallery-placeholder">
-            <span class="gallery-emoji">🌙</span>
+            <img
+              src="images/photo5.jpg"
+              alt="Late nights and good talks"
+              onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"
+            />
+            <span class="gallery-emoji" style="display:none">🌙</span>
           </div>
           <p class="gallery-caption">Late nights and good talks</p>
         </div>
 
         <div class="gallery-item">
           <div class="gallery-placeholder">
-            <span class="gallery-emoji">🎶</span>
+            <img
+              src="images/photo6.jpg"
+              alt="Songs that remind me of you"
+              onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"
+            />
+            <span class="gallery-emoji" style="display:none">🎶</span>
           </div>
           <p class="gallery-caption">Songs that remind me of you</p>
         </div>
 
       </div>
+
+      <!-- ===== LIGHTBOX CARD ===== -->
+      <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Photo viewer">
+        <div class="lightbox-backdrop" id="lb-backdrop"></div>
+        <div class="lightbox-card" id="lb-card">
+          <button class="lb-close" id="lb-close" aria-label="Close photo">✕</button>
+          <div class="lb-img-wrap">
+            <img id="lb-img" src="" alt="" class="lb-img" />
+          </div>
+          <div class="lb-footer">
+            <p id="lb-caption" class="lb-caption"></p>
+            <div class="lb-hearts">💖</div>
+          </div>
+        </div>
+      </div>
+
       <div class="memories-footer">
         <button id="proposal-btn" class="btn btn-primary">
           Keep Reading 💖
